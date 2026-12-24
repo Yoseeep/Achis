@@ -1,0 +1,5 @@
+# Wrangler trae estas dependencias con scripts de instalación. No hacen falta: se bloquean.
+allowBuilds:
+  esbuild: false
+  sharp: false
+  workerd: false

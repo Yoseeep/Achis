@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "achis",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "public" },
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "exports": { "Sala": { "type": "durable-object", "storage": "sqlite" } },
+  // Conexiones por minuto desde una misma red (varios móviles de una casa comparten IP).
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1002", "simple": { "limit": 100, "period": 60 } }],
+  "observability": { "enabled": true }
+}

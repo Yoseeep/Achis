@@ -1,0 +1,20 @@
+{
+  "name": "achis",
+  "version": "1.0.0",
+  "description": "Juego de cartas online: completa un cuerpo sano, contagia al resto y comparte la sala con un código.",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "start": "wrangler dev --ip 0.0.0.0 --port 3000",
+    "deploy": "wrangler deploy",
+    "test": "node --test --test-force-exit"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}

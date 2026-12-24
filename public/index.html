@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>¡Achís!</title>
+  <meta name="description" content="Juego de cartas online: completa un cuerpo sano antes de que te contagien. Crea una sala y pasa el código.">
+  <meta name="theme-color" content="#a9dfcd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="¡Achís!">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="home" class="screen home" hidden>
+    <div class="poster" id="poster" aria-hidden="true"></div>
+    <div class="home-panel">
+      <h1>¡Achís!</h1>
+      <p class="lead">Reúne cuatro órganos sanos antes de que te los infecten. De 2 a 6 personas.</p>
+      <button class="btn" id="resume" type="button" hidden></button>
+      <form id="create-form" novalidate>
+        <label for="name">Tu nombre</label>
+        <input id="name" class="text-input" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
+        <button class="btn primary" id="create" type="submit">Crear partida</button>
+      </form>
+      <form id="join-form" novalidate>
+        <label for="code" id="code-label">¿Te han pasado un código?</label>
+        <input id="code" class="text-input code-input" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="5 letras">
+        <button class="btn" id="join" type="submit">Unirme</button>
+      </form>
+      <button class="link" type="button" data-rules>Cómo se juega</button>
+    </div>
+  </main>
+
+  <main id="lobby" class="screen lobby" hidden>
+    <header class="bar">
+      <button class="link" type="button" data-leave>Salir</button>
+      <button class="link" type="button" data-rules>Cómo se juega</button>
+    </header>
+    <section class="invite">
+      <h1>El código de la sala</h1>
+      <p class="big-code" id="big-code"></p>
+      <button class="btn primary" id="share" type="button">Compartir enlace</button>
+    </section>
+    <section class="seats">
+      <h2 id="seats-title"></h2>
+      <ul id="seat-list"></ul>
+    </section>
+    <footer class="lobby-foot">
+      <button class="btn primary" id="start" type="button">Empezar</button>
+      <p class="hint" id="start-hint"></p>
+    </footer>
+  </main>
+
+  <main id="game" class="screen game" hidden>
+    <header class="bar">
+      <button class="link" type="button" data-leave>Salir</button>
+      <p class="deck" id="deck"></p>
+      <button class="link" type="button" id="sound">Silenciar</button>
+      <button class="link" type="button" data-rules>Reglas</button>
+    </header>
+    <ul class="rivals" id="rivals"></ul>
+    <p class="news" id="news" role="status"></p>
+    <section class="mine" id="mine" aria-label="Tu cuerpo y tu mano">
+      <div class="body own" id="own"></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="hand" id="hand"></div>
+      <div class="actions">
+        <button class="btn" id="discard" type="button">Descartar</button>
+        <button class="btn primary" id="play" type="button">Jugar</button>
+      </div>
+    </section>
+    <section class="result" id="result" aria-labelledby="result-title" hidden>
+      <div class="result-body" id="result-body" aria-hidden="true"></div>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <ul id="result-list"></ul>
+      <button class="btn primary" id="again" type="button">Jugar otra vez</button>
+      <button class="link" id="to-lobby" type="button">Volver a la sala</button>
+      <p class="hint" id="result-hint"></p>
+    </section>
+  </main>
+
+  <dialog id="leave-dialog">
+    <h2>¿Salir de la partida?</h2>
+    <p>No podrás volver a entrar. Tus cartas se jugarán solas para que el resto termine.</p>
+    <form method="dialog">
+      <button class="btn" value="stay">Seguir jugando</button>
+      <button class="btn primary" value="leave">Salir</button>
+    </form>
+  </dialog>
+
+  <dialog id="rules">
+    <h2 tabindex="-1" autofocus>Cómo se juega</h2>
+    <p>Gana quien reúna primero cuatro órganos distintos que no estén infectados.</p>
+    <p>En tu turno, juega una carta o descarta las que quieras. Después robas hasta tener tres.</p>
+    <h3>Tus órganos</h3>
+    <div class="states" id="rules-states"></div>
+    <p>Un <b>virus</b> infecta un órgano libre de su color, anula la medicina de uno vacunado y extirpa uno que ya esté infectado.</p>
+    <p>Una <b>medicina</b> cura un órgano infectado de su color y vacuna uno libre. Con una segunda medicina queda inmunizado para siempre.</p>
+    <p>Las cartas <b>multicolor</b> valen con cualquier color, pero también les afecta cualquiera. Para curar un virus o anular una medicina, el color que cuenta es el de esa carta.</p>
+    <p>No puedes tener dos órganos iguales.</p>
+    <h3>Tratamientos</h3>
+    <ul class="specials" id="rules-specials"></ul>
+    <form method="dialog"><button class="btn primary">Entendido</button></form>
+  </dialog>
+
+  <p class="toast" id="toast" role="alert" hidden></p>
+  <p class="offline" id="offline" role="status" hidden>Sin conexión. Reconectando…</p>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "¡Achís!",
+  "short_name": "¡Achís!",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#a9dfcd",
+  "theme_color": "#a9dfcd",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
