@@ -31,7 +31,11 @@
         <input id="code" class="text-input code-input" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="5 letras">
         <button class="btn" id="join" type="submit">Unirme</button>
       </form>
-      <button class="link" type="button" data-rules>Cómo se juega</button>
+      <section class="first-time">
+        <h2>¿No has jugado nunca?</h2>
+        <button class="btn" id="practice" type="button">Partida de práctica</button>
+        <button class="link" type="button" data-rules>Leer las reglas</button>
+      </section>
     </div>
   </main>
 
@@ -63,6 +67,7 @@
       <button class="link" type="button" data-rules>Reglas</button>
     </header>
     <ul class="rivals" id="rivals"></ul>
+    <p class="coach" id="coach" role="status" hidden></p>
     <p class="news" id="news" role="status"></p>
     <section class="mine" id="mine" aria-label="Tu cuerpo y tu mano">
       <div class="body own" id="own"></div>

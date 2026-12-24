@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as engine from '../server/engine.js';
+import * as engine from '../public/engine.js';
 
 /** Azar repetible. */
 function seeded(seed) {

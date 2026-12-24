@@ -1,4 +1,4 @@
-// Reglas, sin red. Una carta es un texto: "tipo.familia.número".
+// Reglas, sin red: las usan el servidor y la partida de práctica. Una carta es un texto: "tipo.familia.número".
 // Cada cuerpo es { familia: { card, on } }: un órgano y las cartas que lleva encima.
 export const FAMILIES = ['corazon', 'cerebro', 'estomago', 'hueso'];
 export const WILD = 'todo'; // comodín: vale para cualquier familia
@@ -215,6 +215,23 @@ function endTurn(game, seat, again) {
   const order = game.bodies.map((_, i) => (seat + i) % game.bodies.length);
   game.winner = order.find((s) => isComplete(game.bodies[s])) ?? null;
   if (game.winner === null && !again) game.turn = (seat + 1) % game.bodies.length;
+}
+
+/** Lo que puede ver un asiento: la mesa entera, pero solo su mano. */
+export function viewOf(game, seat) {
+  const playing = game.winner === null;
+  return {
+    bodies: game.bodies.map((body) =>
+      Object.fromEntries(Object.entries(body).map(([slot, organ]) => [
+        slot, { status: status(organ), on: organ.on.map((card) => parse(card).family) },
+      ]))),
+    turn: playing ? game.turn : null,
+    hand: game.hands[seat],
+    moves: playing && game.turn === seat ? Object.fromEntries(game.hands[seat].map((c) => [c, movesFor(game, seat, c)])) : {},
+    deck: game.deck.length,
+    pile: game.discard.at(-1) ?? null,
+    winner: game.winner,
+  };
 }
 
 // ---- Jugada automática para quien no está ----

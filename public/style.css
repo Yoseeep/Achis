@@ -54,6 +54,9 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .code-input { text-transform: uppercase; letter-spacing: .3em; font-size: 1.4rem; font-weight: 800; }
 .code-input::placeholder { letter-spacing: 0; text-transform: none; font-size: 1.1rem; font-weight: 500; color: var(--ink); opacity: .65; }
 
+.first-time { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 16px; border-top: 3px solid var(--ink); }
+.first-time h2 { width: 100%; font-size: 1.3rem; }
+
 /* Sala */
 .lobby { max-width: 520px; margin: auto; display: grid; align-content: start; gap: 28px; }
 .invite { display: grid; gap: 16px; }
@@ -67,10 +70,11 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .lobby-foot { display: grid; gap: 8px; text-align: center; }
 
 /* Mesa */
-.game { display: grid; grid-template-rows: auto 1fr auto auto; height: 100dvh; padding-bottom: 0; max-width: 1080px; margin: auto; }
+.game { display: grid; grid-template-areas: "bar" "rivals" "coach" "news" "mine"; grid-template-rows: auto 1fr auto auto auto; height: 100dvh; padding-bottom: 0; max-width: 1080px; margin: auto; }
 .game .bar { font-size: .92rem; }
 .deck { margin-right: auto; }
-.rivals { display: grid; gap: 6px; align-content: safe center; min-height: 0; overflow-y: auto; padding: 2px; }
+.game .bar { grid-area: bar; }
+.rivals { grid-area: rivals; display: grid; gap: 6px; align-content: safe center; min-height: 0; overflow-y: auto; padding: 2px; }
 .rival { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; padding: 5px 8px; border: 3px solid transparent; border-radius: 14px; background: var(--mint-deep); }
 .rival.turn { border-color: var(--ink); }
 .rival.target { border-color: var(--hot); cursor: pointer; animation: beckon .9s ease-in-out infinite alternate; }
@@ -101,8 +105,10 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px) rotate(-8deg); } 40%, 80% { transform: translateX(6px) rotate(8deg); } }
 @keyframes hop { 40% { transform: translateY(-10px) scale(1.08); } }
 
-.news { min-height: 2.9em; padding: 6px 4px; display: grid; place-items: center; text-align: center; font-weight: 700; line-height: 1.2; }
-.mine { --spot: 78px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 12px max(16px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom)); display: grid; gap: 8px; background: var(--ink); color: var(--paper); border-radius: 22px 22px 0 0; }
+.coach { grid-area: coach; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); font-weight: 650; line-height: 1.3; max-width: 520px; width: 100%; margin-inline: auto; }
+.hand .card.hint { box-shadow: 0 0 0 4px var(--hot); animation: beckon .9s ease-in-out infinite alternate; }
+.news { grid-area: news; min-height: 2.9em; padding: 6px 4px; display: grid; place-items: center; text-align: center; font-weight: 700; line-height: 1.2; }
+.mine { grid-area: mine; --spot: 78px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 12px max(16px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom)); display: grid; gap: 8px; background: var(--ink); color: var(--paper); border-radius: 22px 22px 0 0; }
 .mine > * { width: 100%; max-width: 520px; margin-inline: auto; }
 .mine .spot { color: var(--ink); }
 .mine .spot[data-status="vacío"] { border-color: var(--paper); }
@@ -119,7 +125,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .card-art { display: block; min-height: 0; padding: 4px; }
 .card-name { display: grid; place-items: center; min-height: 2.3em; font-size: .82rem; font-weight: 780; line-height: 1.12; }
 .hand .card { transition: transform .15s; }
-.hand .card.picked { transform: translateY(-10px); box-shadow: 0 0 0 4px var(--lit); }
+.hand .card.picked { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--lit); }
 .hand .card.stuck .card-art { opacity: .38; }
 .card.arrive { animation: arrive .3s backwards; }
 @keyframes arrive { from { transform: translateY(50px); opacity: 0; } }
@@ -136,6 +142,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .result-body svg { width: min(21vw, 130px); height: auto; aspect-ratio: 1; }
 .result h2 { font-size: clamp(2rem, 9vw, 3.4rem); text-align: center; outline: 0; }
 .result ul { width: min(100%, 360px); }
+.result .hint { max-width: 40ch; text-align: center; }
 .result .seat-note { text-align: right; }
 
 dialog { margin: auto; max-width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 22px; border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--ink); }
@@ -161,6 +168,9 @@ dialog form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2
   .mine { --spot: 62px; gap: 6px; }
   .card { height: 116px; }
   .rivals[data-count="1"] { --spot: 104px; }
+  .practising .rivals[data-count="1"] { --spot: 62px; }
+  .practising .coach { padding: 8px 12px; font-size: .92rem; }
+  .practising .news { min-height: 1.8em; padding: 2px 4px; }
   .rivals[data-count="2"] { --spot: 66px; }
   .rivals[data-count="3"] { --spot: 62px; }
   .rivals[data-count="4"], .rivals[data-count="5"] { --spot: 52px; }

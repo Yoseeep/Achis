@@ -1,5 +1,6 @@
 import { cardArt, cardFace, cardHelp, cardName, FAMILIES, germArt, sneezeArt, organArt, parse } from './cards.js';
 import { Net } from './net.js';
+import { Practice } from './practice.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,7 @@ let shown = null; // último estado pintado
 let waiting = false; // jugada enviada, a la espera del servidor
 let picked = []; // cartas elegidas de la mano
 let first = null; // primer órgano tocado en un trasplante o un contagio
+let practice = null; // partida de práctica en marcha
 let hops = []; // saltos ya elegidos en un contagio
 
 // ---- Avisos y pantallas ----
@@ -129,6 +131,33 @@ $('join-form').addEventListener('submit', (e) => {
 $('resume').addEventListener('click', () => net.resume(net.previous));
 
 $('poster').innerHTML = `<div class="p-face">${sneezeArt()}</div>${['corazon', 'cerebro', 'estomago', 'hueso', 'todo'].map((f, i) => `<div class="p-germ g${i}">${germArt(f)}</div>`).join('')}`;
+
+// ---- Práctica ----
+
+/** Las jugadas van al servidor o, en la práctica, al guion. */
+const send = (type, data) => (practice ?? net).send(type, data);
+
+function startPractice() {
+  practice?.stop();
+  shown = null;
+  // El guion pinta su primer estado al crearse.
+  practice = new Practice(nameInput.value.trim() || 'Tú', (next) => {
+    state = next;
+    render(next);
+  });
+}
+function endPractice() {
+  practice.stop();
+  practice = state = shown = first = null;
+  picked = [];
+  hops = [];
+  waiting = false;
+  $('result').hidden = true;
+  clearTimeout(revealTimer);
+  keepAwake(false);
+  openHome();
+}
+$('practice').addEventListener('click', startPractice);
 
 // ---- Sala ----
 
@@ -300,12 +329,14 @@ function targets() {
 function promptText() {
   const s = state;
   if (s.phase !== 'playing') return '';
+  if (s.practice && canAct() && !picked.length) return s.practice.card ? 'Sigue la indicación de arriba.' : 'Te toca.';
   if (picked.length > 1) return `Vas a cambiar ${picked.length} cartas.`;
   if (picked.length === 1) {
     const [card] = picked;
     const help = cardHelp(card);
     if (!canAct()) return `${cardName(card)}: ${help}`;
-    if (!movesOf(card).length) return `${help} Ahora no puedes jugarla.`;
+    if (s.practice?.discard?.includes(card)) return 'Pulsa Descartar para cambiarla por otra.';
+    if (!movesOf(card).length) return `${help} ${s.practice?.card ? 'La usarás más tarde.' : 'Ahora no puedes jugarla.'}`;
     const { type } = parse(card);
     if (type === 'contagio') return first ? 'Toca el órgano al que pasa el virus.' : hops.length ? 'Toca otro órgano tuyo infectado o pulsa Jugar.' : 'Toca un órgano tuyo infectado.';
     if (type === 'trasplante') return first ? 'Toca el órgano por el que se cambia.' : `${help} Toca el primero.`;
@@ -322,7 +353,9 @@ function paintChoice() {
     const on = picked.includes(node.dataset.card);
     node.classList.toggle('picked', on);
     node.setAttribute('aria-pressed', String(on));
-    node.classList.toggle('stuck', able && !movesOf(node.dataset.card).length);
+    const wanted = state.practice?.card;
+    node.classList.toggle('hint', node.dataset.card === wanted && !on);
+    node.classList.toggle('stuck', able && (wanted ? wanted !== node.dataset.card : !movesOf(node.dataset.card).length));
   }
   const live = targets();
   const given = new Set([first, ...hops.flatMap((hop) => hop.split('>'))]);
@@ -338,7 +371,8 @@ function paintChoice() {
   }
   $('prompt').textContent = promptText();
   $('mine').classList.toggle('your-turn', state.turn === state.you);
-  $('discard').disabled = !able || !picked.length;
+  const allowed = state.practice?.discard; // en la práctica guiada, solo la carta que toca
+  $('discard').disabled = !able || !picked.length || Boolean(allowed && String(allowed) !== String(picked));
   $('discard').textContent = picked.length > 1 ? `Descartar ${picked.length}` : 'Descartar';
   const card = chosen();
   $('play').disabled = !card || !movesOf(card).length || (needsTarget(card) && !hops.length);
@@ -366,12 +400,12 @@ function tapSpot(place) {
 }
 
 function playCard(card, move) {
-  waiting = net.send('play', { card, move });
+  waiting = send('play', { card, move }) && !practice;
   paintChoice();
 }
 $('play').addEventListener('click', () => playCard(picked[0], hops.join()));
 $('discard').addEventListener('click', () => {
-  waiting = net.send('discard', { cards: picked });
+  waiting = send('discard', { cards: picked }) && !practice;
   paintChoice();
 });
 
@@ -475,6 +509,9 @@ function renderGame(s) {
   renderRivals(s);
   renderBody($('own'), s.bodies[s.you], s.you);
   renderHand(s);
+  $('game').classList.toggle('practising', Boolean(s.practice));
+  $('coach').hidden = !s.practice;
+  $('coach').textContent = s.practice?.say ?? '';
   $('news').textContent = newsText(s);
   paintChoice();
   if (fresh) react(s);
@@ -507,8 +544,13 @@ function renderResult(s) {
       return li;
     }),
   );
+  $('result-list').hidden = Boolean(s.practice);
+  $('again').textContent = s.practice ? 'Ir a jugar' : 'Jugar otra vez';
+  $('to-lobby').textContent = s.practice ? 'Repetir la práctica' : 'Volver a la sala';
   $('again').hidden = $('to-lobby').hidden = !host;
-  $('result-hint').textContent = host ? '' : `${s.players[s.host].name} puede empezar otra partida.`;
+  $('result-hint').textContent = s.practice
+    ? 'Te quedan por ver Contagio, Trasplante, Guante de látex y Error médico. Al tocar una carta siempre se explica qué hace.'
+    : host ? '' : `${s.players[s.host].name} puede empezar otra partida.`;
   if (!panel.hidden) return;
   // Se deja ver la última jugada antes de tapar la mesa.
   revealTimer = setTimeout(() => {
@@ -517,8 +559,8 @@ function renderResult(s) {
     $('result-title').focus({ preventScroll: true });
   }, shown?.phase === 'playing' ? 1300 : 0);
 }
-$('again').addEventListener('click', () => net.send('again'));
-$('to-lobby').addEventListener('click', () => net.send('lobby'));
+$('again').addEventListener('click', () => (practice ? endPractice() : net.send('again')));
+$('to-lobby').addEventListener('click', () => (practice ? startPractice() : net.send('lobby')));
 
 // ---- Reglas, sonido y salida ----
 
@@ -549,6 +591,7 @@ paintSound();
 
 for (const button of document.querySelectorAll('[data-leave]')) {
   button.addEventListener('click', () => {
+    if (practice) return endPractice();
     if (state?.phase !== 'playing') return net.leave();
     $('leave-dialog').returnValue = '';
     $('leave-dialog').showModal();
@@ -574,7 +617,7 @@ document.addEventListener('visibilitychange', () => keepAwake(state?.phase === '
 function render(s) {
   setBusy(false);
   waiting = false;
-  if (location.search) history.replaceState(null, '', '/');
+  if (location.search && !practice) history.replaceState(null, '', '/');
   if (s.phase === 'lobby') renderLobby(s);
   else renderGame(s);
   keepAwake(s.phase === 'playing');

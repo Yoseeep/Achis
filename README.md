@@ -4,6 +4,8 @@ Juego de cartas online para 2 a 6 personas, pensado para el móvil: hay que reun
 
 Sigue la mecánica de los juegos de virus y órganos que ya conoce mucha gente. El título, las ilustraciones, el diseño y la redacción son propios. No tiene relación con ninguna editorial.
 
+Quien no haya jugado nunca puede hacer antes una partida de práctica desde el inicio: es opcional, dura un par de minutos y no necesita a nadie más.
+
 ## Arrancarlo
 
 Hacen falta [Node.js](https://nodejs.org) 22.19 o superior y [pnpm](https://pnpm.io/installation).
@@ -44,7 +46,7 @@ Gana quien reúna primero cuatro órganos distintos sin infectar. En cada turno 
 
 Un órgano inmunizado solo cambia de manos con el error médico. Las cartas multicolor valen con cualquier color y les afecta cualquiera. Para curar un virus o anular una medicina cuenta el color de esa carta, no el del órgano. Cuando se acaba el mazo, se da la vuelta al descarte sin barajar.
 
-El reparto del mazo está al principio de `server/engine.js`.
+El reparto del mazo está al principio de `public/engine.js`.
 
 Si alguien pierde la conexión tiene 25 segundos para volver con sus mismas cartas; después el servidor juega por esa persona hasta que regrese. A quien sigue conectado no se le mete prisa: no hay límite de tiempo por turno.
 
@@ -52,7 +54,8 @@ Si alguien pierde la conexión tiene 25 segundos para volver con sus mismas cart
 
 | Archivo | Qué hace |
 | --- | --- |
-| `server/engine.js` | Reglas y mazo, sin red |
+| `public/engine.js` | Reglas y mazo, sin red |
+| `public/practice.js` | Partida de práctica guiada, sin servidor |
 | `server/room.js` | Una sala: turnos, ausencias y lo que ve cada jugador |
 | `server/worker.js` | Conexión con Cloudflare: entrada por código, guardado y avisos |
 | `public/cards.js` | Dibujos y textos de las cartas |

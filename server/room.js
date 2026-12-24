@@ -1,6 +1,6 @@
 // Una sala: quién está dentro, en qué fase va la partida y qué ve cada jugador.
 // No sabe nada de Cloudflare: worker.js la guarda, la despierta y le pasa los mensajes.
-import * as engine from './engine.js';
+import * as engine from '../public/engine.js';
 
 export const MAX_PLAYERS = 6;
 
@@ -304,20 +304,6 @@ export class Room {
       })),
     };
     if (this.phase === 'lobby') return view;
-    const myTurn = this.phase === 'playing' && game.turn === you;
-    return Object.assign(view, {
-      gameNumber: this.gameNumber,
-      bodies: game.bodies.map((body) =>
-        Object.fromEntries(Object.entries(body).map(([slot, organ]) => [
-          slot, { status: engine.status(organ), on: organ.on.map((card) => engine.parse(card).family) },
-        ]))),
-      turn: this.phase === 'playing' ? game.turn : null,
-      hand: game.hands[you],
-      moves: myTurn ? Object.fromEntries(game.hands[you].map((c) => [c, engine.movesFor(game, you, c)])) : {},
-      deck: game.deck.length,
-      pile: game.discard.at(-1) ?? null,
-      last: this.last,
-      winner: game.winner,
-    });
+    return Object.assign(view, engine.viewOf(game, you), { gameNumber: this.gameNumber, last: this.last });
   }
 }
